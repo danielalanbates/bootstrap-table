@@ -164,6 +164,9 @@ export default {
           buttonHtml = buttonConfig.html()
         } else if (typeof buttonConfig.html === 'string') {
           buttonHtml = buttonConfig.html
+        } else if (Utils.isDomNode(buttonConfig.html)) {
+          // Convert jQuery-like objects to DOM nodes
+          buttonHtml = Utils.htmlToNodes(buttonConfig.html)
         }
       } else {
         let buttonClass = this.constants.buttonsClass
@@ -230,7 +233,30 @@ export default {
 
     // Fix #188: this.showToolbar is for extensions
     if (this.showToolbar || html.length > 2) {
-      this.$toolbar.append(html.join(''))
+      if (html.some(item => Utils.isDomNode(item) || Array.isArray(item))) {
+        // When there are DOM nodes or arrays of nodes, build the structure manually
+        // Build wrapper element once from the opening div string
+        const wrapper = $(html[0])
+
+        // Skip html[0] (opening div) and html[html.length-1] (closing div)
+        // Append each button item into the wrapper
+        for (const item of html.slice(1, -1)) {
+          if (typeof item === 'string') {
+            // Convert strings to nodes and append
+            wrapper.append(...Utils.htmlToNodes(item))
+          } else if (Array.isArray(item)) {
+            // Append arrays of nodes
+            wrapper.append(...item)
+          } else {
+            // Append single node
+            wrapper.append(item)
+          }
+        }
+
+        this.$toolbar.append(wrapper)
+      } else {
+        this.$toolbar.append(html.join(''))
+      }
     }
 
     for (const [buttonName, buttonConfig] of Object.entries(this.buttons)) {

@@ -92,7 +92,8 @@ $('#table').bootstrapTable({
       - `text`
       - `icon`
       - `attributes`
-    - Type: `Function|String`
+    - Type: `Function|String|Node|Object`
+    - **Note:** For `Object` type, jQuery-like objects are supported (objects with `jquery` property and numeric `length`).
   - `event`
     - Description: Should be used if you want to add an event to the button
     - Type: `Function|Object|String`
