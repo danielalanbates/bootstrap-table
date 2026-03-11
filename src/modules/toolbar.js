@@ -247,8 +247,11 @@ export default {
           } else if (Array.isArray(item)) {
             // Append arrays of nodes
             wrapper.append(...item)
+          } else if (Utils.isDomNode(item)) {
+            // Convert DOM-like objects (including jQuery-like) to nodes before appending
+            wrapper.append(...Utils.htmlToNodes(item))
           } else {
-            // Append single node
+            // Fallback: append as-is
             wrapper.append(item)
           }
         }
